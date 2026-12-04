@@ -755,9 +755,9 @@ tbody tr:hover{background:#FBFAF7;}
         <h2>告诉我们你要采购什么，<br>剩下的交给我们</h2>
         <p class="intro">填写需求，专属顾问将在工作时间内尽快与您联系。也可直接电话或邮件沟通。</p>
         <div class="contact-info">
-          <div class="ci-row"><span class="ic">📞</span><div><div class="tx">商务热线</div><b id="cPhone">400-000-0000</b></div></div>
-          <div class="ci-row"><span class="ic">✉️</span><div><div class="tx">商务邮箱</div><b id="cEmail">sales@xinhao-trade.com</b></div></div>
-          <div class="ci-row"><span class="ic">📍</span><div><div class="tx">公司地址</div><b id="cAddr">广东省中山市 · 新豪国际大厦</b></div></div>
+          <div class="ci-row"><span class="ic">📞</span><div><div class="tx">商务热线</div><b id="cPhone">13715572675</b></div></div>
+          <div class="ci-row"><span class="ic">✉️</span><div><div class="tx">商务邮箱</div><b id="cEmail">2357401340@qq.com</b></div></div>
+          <div class="ci-row"><span class="ic">📍</span><div><div class="tx">公司地址</div><b id="cAddr">中山市古镇镇华兴家居建材城6013</b></div></div>
           <div class="ci-row"><span class="ic">🕘</span><div><div class="tx">服务时间</div><b>周一至周六 09:00 – 18:00</b></div></div>
         </div>
       </div>
@@ -804,7 +804,7 @@ tbody tr:hover{background:#FBFAF7;}
         </div>
         <div class="foot-col"><h4>供应品类</h4><div id="footCats"></div></div>
         <div class="foot-col"><h4>快速导航</h4><a href="#about">关于我们</a><a href="#products">产品中心</a><a href="#advantages">服务优势</a><a href="#flow">合作流程</a></div>
-        <div class="foot-col"><h4>联系方式</h4><div id="footPhone">400-000-0000</div><div id="footEmail">sales@xinhao-trade.com</div></div>
+        <div class="foot-col"><h4>联系方式</h4><div id="footPhone">13715572675</div><div id="footEmail">2357401340@qq.com</div></div>
       </div>
       <div class="foot-bot">
         <div>© <span id="footYear">2026</span> 新豪国际贸易（XINHAO INTERNATIONAL TRADING）· 保留所有权利</div>
@@ -1718,6 +1718,7 @@ async function storeSet(key, val) {
 
 /* ---------------- 默认数据 ---------------- */
 const DEFAULT_SETTINGS = {
+  ver: 2,
   brand: '新豪国际贸易',
   brandEn: 'XINHAO INTERNATIONAL TRADING',
   heroTitle: '一个窗口，\n供应你需要的【每一个品类】',
@@ -1725,9 +1726,9 @@ const DEFAULT_SETTINGS = {
   meta1: '12+', meta2: '2000+', meta3: '48h',
   aboutTitle: '以全品类供应能力，\n成为客户背后的供应链部门',
   aboutText: '新豪国际贸易专注于全品类商品的整合供应，业务覆盖消费电子、家居百货、美妆个护、食品饮料、服饰鞋包、母婴玩具、五金工具、办公文具、汽车用品与宠物用品等核心板块。我们不只是一家贸易公司，更是客户的选品顾问、品质守门人与交付管家。',
-  phone: '400-000-0000',
-  email: 'sales@xinhao-trade.com',
-  address: '广东省中山市 · 新豪国际大厦',
+  phone: '13715572675',
+  email: '2357401340@qq.com',
+  address: '中山市古镇镇华兴家居建材城6013',
   leadEmail: '', leadWebhook: '',
   adminPwd: 'xinhao2026',
   stats: [
@@ -1805,6 +1806,14 @@ async function init() {
   const seedList = hasSeed ? PRODUCT_SEED : DEFAULT_PRODUCTS;
 
   if (!s || !s.brand) { s = Object.assign({}, DEFAULT_SETTINGS); await storeSet('settings', s); }
+  // 联系方式版本升级：旧版浏览器里缓存的示例联系方式，统一刷新为当前配置
+  if (!s.ver || s.ver < 2) {
+    s.phone = DEFAULT_SETTINGS.phone;
+    s.email = DEFAULT_SETTINGS.email;
+    s.address = DEFAULT_SETTINGS.address;
+    s.ver = 2;
+    await storeSet('settings', s);
+  }
   if (!Array.isArray(c) || !c.length) {
     c = DEFAULT_CATS.map(x => Object.assign({}, x));
     await storeSet('categories', c);
