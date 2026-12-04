@@ -550,6 +550,11 @@ tbody tr:hover{background:#FBFAF7;}
   .cat-grid{grid-template-columns:1fr 1fr;}
   .foot-top{grid-template-columns:1fr;}
 }
+  .lang-switch{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;}
+  .lang-switch button{appearance:none;border:0;background:transparent;color:var(--navy);font:inherit;font-size:12.5px;letter-spacing:.06em;padding:8px 13px;cursor:pointer;line-height:1;opacity:.55;transition:opacity .2s,background .2s;}
+  .lang-switch button:hover{opacity:1;}
+  .lang-switch button.on{background:var(--navy);color:#fff;opacity:1;font-weight:600;}
+  .lang-switch button+button{border-left:1px solid var(--line);}
 </style>
 </head>
 <body>
@@ -580,6 +585,10 @@ tbody tr:hover{background:#FBFAF7;}
         <a href="#flow">合作流程</a>
       </nav>
       <div class="nav-cta">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" class="on">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
         <a class="btn btn-line" href="#contact">获取报价</a>
       </div>
     </div>
@@ -1873,6 +1882,295 @@ function catOf(id) {
   return state.categories.find(c => c.id === id) || { name: '其他', icon: '📦' };
 }
 
+/* ---------------- 中英双语 i18n ---------------- */
+const TITLE_ZH = '新豪国际贸易 · 全品类一站式供应';
+const TITLE_EN = 'XINHAO INTERNATIONAL TRADING · Full-Category Supply Chain Partner';
+
+const ZH2EN = {
+  /* 导航 / 通用按钮 */
+  '关于我们': 'About Us',
+  '供应品类': 'Categories',
+  '产品中心': 'Products',
+  '服务优势': 'Advantages',
+  '合作流程': 'How We Work',
+  '获取报价': 'Get a Quote',
+  '快速导航': 'Quick Links',
+  '联系方式': 'Contact',
+  '全品类供应': 'Full-Category Supply',
+  '工厂直采': 'Direct Sourcing',
+  '一件代发': 'Dropshipping',
+
+  /* 首屏 */
+  '◆ 全品类一站式供应链服务商': '◆ One-Stop Multi-Category Supply Chain Partner',
+  '一个窗口，': 'One window for',
+  '供应你需要的': 'every ',
+  '每一个品类': 'category you need',
+  '浏览产品中心': 'Browse Products',
+  '索取品类目录': 'Request Catalog',
+  '核心供应品类': ' Core Categories',
+  '在库 SKU': ' SKUs in Stock',
+  '报价响应': ' Quote Turnaround',
+  '新豪国际贸易深耕跨境与国内供应链多年，从消费电子到家居百货，从美妆个护到食品饮料，以全品类供应能力为品牌商、渠道商与零售商提供选品、品控、仓储、清关与一件代发的一体化方案。':
+    'For years Xinhao International Trading has worked across cross-border and domestic supply chains. From consumer electronics to home goods, from beauty to food and beverage, we give brands, distributors and retailers one integrated solution for sourcing, quality control, warehousing, customs clearance and dropshipping.',
+  '大类': ' categories',
+  '覆盖 B 端全场景采购需求': 'Covering every B2B sourcing scenario',
+  '华东': 'East China',
+  '华南': 'South China',
+  '海外': 'Overseas',
+  '仓储中心': ' Warehouse Hub',
+  '直采通道': ' Direct Sourcing',
+  '工厂直连 · 验厂验货': 'Factory Direct · Audited & Inspected',
+  '每批次可追溯，品质可控': ' Every batch traceable, quality assured',
+
+  /* 数据条 */
+  '核心品类板块': 'Core Category Groups',
+  '在库可供应 SKU': 'SKUs Available',
+  '长期合作工厂': 'Partner Factories',
+  '订单交付准时率': 'On-Time Delivery',
+
+  /* 关于 */
+  '把复杂的': 'Making global',
+  '供应链': 'supply chains',
+  '做成一件简单的事': 'simple.',
+  '全品类': 'Categories',
+  '服务模式': 'Service Model',
+  '以全品类供应能力，': 'Full-category capability,',
+  '成为客户背后的供应链部门': 'your supply chain department behind the scenes',
+  '新豪国际贸易专注于全品类商品的整合供应，业务覆盖消费电子、家居百货、美妆个护、食品饮料、服饰鞋包、母婴玩具、五金工具、办公文具、汽车用品与宠物用品等核心板块。我们不只是一家贸易公司，更是客户的选品顾问、品质守门人与交付管家。':
+    'Xinhao International Trading focuses on integrated supply across the full product spectrum — consumer electronics, home and living, beauty and personal care, food and beverage, apparel and bags, baby and toys, hardware and tools, office and stationery, auto accessories and pet supplies. We are more than a trading company: we are your sourcing advisor, quality gatekeeper and delivery manager.',
+  '选品与打样': 'Sourcing & Sampling',
+  '基于市场数据与客户渠道特性，快速给出可落地的选品组合与打样方案。':
+    'Market data plus your channel profile, turned into a workable product mix and sampling plan.',
+  '品控与验货': 'Quality Control & Inspection',
+  '工厂资质审核 + 出货前 AQL 抽检，关键品类提供第三方检测报告。':
+    'Factory qualification audit plus pre-shipment AQL inspection, with third-party test reports for key categories.',
+  '仓配与一件代发': 'Warehousing & Dropshipping',
+  '华东、华南双仓联动，支持贴牌、组套、代打包与订单直发终端客户。':
+    'Two warehouses in East and South China, supporting private label, bundling, repacking and direct-to-consumer shipping.',
+
+  /* 品类板块 */
+  '全品类供应 · 十二大类目': 'Full-Category Supply · 12 Major Categories',
+  '按类目快速进入对应产品线。每个类目均由专职买手与品控跟进，支持混批、组套与定制包装。':
+    'Jump straight into a product line by category. Every category is handled by dedicated buyers and QC, with mixed batches, sets and custom packaging.',
+  '查看全部产品': 'View All Products',
+  '查看产品': 'View products',
+
+  /* 产品板块 */
+  '以下为部分在售与可定制产品，支持按需报价、打样与小批量试单。':
+    'A selection of products in stock and available for customization — quoted on request, sampled, and available for small trial orders.',
+  '全部品类': 'All Categories',
+  '该品类暂无上架产品': 'No products in this category yet',
+  '可在后台「产品管理」中上传新品': 'New items can be uploaded under Product Management in the admin console.',
+  '主推': 'Featured',
+  '参考价': 'Price from ',
+  '起订量': 'MOQ',
+  '面议': 'On request',
+  '按需起订': 'Flexible',
+
+  /* 优势 */
+  '六大服务优势': 'Six Service Advantages',
+  '从询价到交付，每个环节都有明确的责任人与时效承诺。':
+    'From inquiry to delivery, every step has a named owner and a time commitment.',
+  '全品类整合': 'Full-Category Integration',
+  '一个供应商对接全部类目，减少多头沟通成本，统一账期与对账口径。':
+    'One supplier for every category — less coordination overhead, unified payment terms and reconciliation.',
+  '深度绑定 300+ 优质工厂，去掉中间层层加价，价格与交期更透明。':
+    'Deep ties with 300+ qualified factories cut out middleman markups for clearer pricing and lead times.',
+  '品控体系': 'Quality System',
+  '验厂、首件确认、批量抽检三道关卡，不合格批次不出库。':
+    'Three gates — factory audit, first-article approval and batch inspection. Non-conforming lots never ship.',
+  '仓储物流': 'Warehousing & Logistics',
+  '双仓就近发货，支持贴牌、组套、代打包与一件代发至终端客户。':
+    'Two warehouses ship from the nearest one, supporting private label, bundling, repacking and dropshipping.',
+  '跨境清关': 'Cross-Border Clearance',
+  '熟悉主流口岸与合规要求，提供报关、报检、单证与物流方案。':
+    'Familiar with major ports and compliance rules — customs declaration, inspection, documents and logistics.',
+  '专属跟单': 'Dedicated Merchandiser',
+  '每个客户配专属跟单，48 小时报价、异常 24 小时响应。':
+    'A dedicated merchandiser per account: quotes within 48 hours, exceptions answered within 24.',
+
+  /* 流程 */
+  '四步开启合作': 'Four Steps to Start',
+  '流程标准化，进度可查询，交付有节点。':
+    'A standard process, trackable progress and a milestone at every handover.',
+  '需求沟通': 'Requirement Briefing',
+  '说明品类、目标价位、起订量与渠道场景，我们给出选品建议。':
+    'Tell us categories, target price, MOQ and channel, and we propose a product mix.',
+  '报价打样': 'Quote & Sampling',
+  '48 小时内提供阶梯报价与样品，确认外观、包装与质检标准。':
+    'Tiered quotes and samples within 48 hours, with appearance, packaging and QC standards confirmed.',
+  '下单生产': 'Order & Production',
+  '签订合同与 PI，工厂排产，节点反馈生产与验货进度。':
+    'Contract and PI signed, factory scheduling begins, with progress updates at each milestone.',
+  '出库交付': 'Shipping & Delivery',
+  '报关 / 干线 / 入仓 / 一件代发，按客户要求交付并提供单据。':
+    'Customs, trunk line, warehousing or dropshipping — delivered as required, with full documents.',
+
+  /* 联系 */
+  '告诉我们你要采购什么，': 'Tell us what you need to source,',
+  '剩下的交给我们': 'and leave the rest to us.',
+  '填写需求，专属顾问将在工作时间内尽快与您联系。也可直接电话或邮件沟通。':
+    'Leave your requirements and a dedicated consultant will contact you within business hours. Phone or email works too.',
+  '商务热线': 'Sales Hotline',
+  '商务邮箱': 'Business Email',
+  '公司地址': 'Company Address',
+  '服务时间': 'Business Hours',
+  '周一至周六 09:00 – 18:00': 'Mon–Sat 09:00 – 18:00',
+  '提交采购需求': 'Submit Your Requirement',
+  '留下信息，我们会按类目分配给对应买手': 'Leave your details and we will route it to the right buyer',
+  '您的称呼': 'Your Name',
+  '联系电话': 'Phone',
+  '公司 / 渠道名称': 'Company / Channel',
+  '意向品类': 'Category of Interest',
+  '需求描述': 'Requirement Details',
+  '提交需求': 'Submit Requirement',
+  '提交后我们会尽快联系您 · 工作日 2 小时内响应':
+    'We will get back to you soon · within 2 business hours',
+  '请选择意向品类': 'Select a category',
+
+  /* 页脚 */
+  '新豪国际贸易（XINHAO INTERNATIONAL TRADING）· 保留所有权利':
+    'XINHAO INTERNATIONAL TRADING · All rights reserved',
+  '全品类一站式供应链服务商，为品牌商、渠道商与零售商提供选品、品控、仓储、清关与一件代发服务。':
+    'A one-stop, full-category supply chain partner for brands, distributors and retailers — sourcing, quality control, warehousing, customs clearance and dropshipping.',
+  '中山市古镇镇华兴家居建材城6013':
+    '6013, Huaxing Home & Building Materials City, Guzhen Town, Zhongshan, Guangdong, China',
+
+  /* 类目名称 */
+  '消费电子': 'Consumer Electronics',
+  '家用电器': 'Home Appliances',
+  '家居百货': 'Home & Living',
+  '美妆个护': 'Beauty & Personal Care',
+  '食品饮料': 'Food & Beverage',
+  '服饰鞋包': 'Apparel, Shoes & Bags',
+  '母婴玩具': 'Baby & Toys',
+  '五金工具': 'Hardware & Tools',
+  '办公文具': 'Office & Stationery',
+  '汽车用品': 'Auto Accessories',
+  '宠物用品': 'Pet Supplies',
+  '户外运动': 'Outdoor & Sports',
+
+  /* 类目说明 */
+  '手机配件、充电设备、耳机音箱、智能小家电': 'Phone accessories, chargers, earphones & speakers, smart appliances',
+  '小家电、厨房电器、生活电器、个护电器': 'Small appliances, kitchen appliances, lifestyle and personal-care appliances',
+  '厨房用具、收纳整理、家纺清洁、日用杂货': 'Kitchenware, storage & organization, textiles & cleaning, daily essentials',
+  '护肤彩妆、洗护用品、美妆工具、身体护理': 'Skincare & makeup, hair and body care, beauty tools',
+  '休闲零食、冲饮茶咖、粮油调味、节令礼盒': 'Snacks, coffee & tea, grains & seasoning, seasonal gift boxes',
+  '男女成衣、内衣袜品、箱包皮具、时尚配饰': "Menswear & womenswear, underwear & socks, bags & leather goods, accessories",
+  '婴童用品、益智玩具、童装童鞋、喂养器具': "Baby care, educational toys, kids' apparel & shoes, feeding products",
+  '手动工具、电动工具、紧固件、工业耗材': 'Hand tools, power tools, fasteners, industrial consumables',
+  '书写用品、办公设备、纸品耗材、文创礼品': 'Writing instruments, office equipment, paper & consumables, creative gifts',
+  '车载电子、清洁养护、内饰改装、应急工具': 'Car electronics, cleaning & care, interior upgrades, emergency tools',
+  '主粮零食、清洁护理、玩具牵引、用品器具': 'Staple food & treats, grooming & care, toys & leashes, pet utensils',
+  '钓具装备、露营用品、骑行配件、运动护具': 'Fishing gear, camping equipment, cycling accessories, protective gear',
+
+  /* 产品说明 */
+  '工厂直供，支持功率、插头制式与外观定制，可提供 CCC / CE 认证资料与彩盒包装。':
+    'Factory direct; power rating, plug standard and appearance customizable, with CCC / CE certification documents and color-box packaging.',
+  '适配主流机型，支持开模定制、LOGO 丝印、彩盒与套装组合。':
+    'Fits mainstream models; custom molds, silk-screen logo, color box and bundle sets supported.',
+  '香精浓度与瓶型可选，支持 OEM / ODM 配方、备案与礼盒套组组装。':
+    'Fragrance concentration and bottle shape selectable; OEM / ODM formulas, registration and gift-set assembly supported.',
+  '一次性日用耗材，支持克重、规格与包装定制，商超 / 餐饮渠道直供。':
+    'Single-use daily consumables; weight, spec and packaging customizable; direct supply to retail and food-service channels.'
+};
+
+/* 产品名称（含 02–08 变体） */
+[['热水壶', 'Electric Kettle'], ['破壁机', 'High-Speed Blender'], ['风扇', 'Electric Fan'],
+ ['吸尘器', 'Vacuum Cleaner'], ['小家电', 'Small Appliance'], ['苹果手机壳', 'iPhone Case'],
+ ['手机配件', 'Phone Accessory'], ['香水', 'Perfume'], ['浅蓝女士香水', 'Light Blue Eau de Parfum'],
+ ['一次性用品', 'Disposable Supplies']
+].forEach(function (pair) {
+  ZH2EN[pair[0]] = pair[1];
+  for (let i = 2; i <= 8; i++) {
+    const suf = ' 0' + i;
+    ZH2EN[pair[0] + suf] = pair[1] + suf;
+  }
+});
+
+const PH_EN = {
+  '如：王经理': 'e.g. Mr. Wang',
+  '手机或微信': 'Mobile or WeChat',
+  '选填，便于我们准备对应资料': 'Optional — helps us prepare the right materials',
+  '例如：需要 2000 件保温杯，要求定制 Logo 包装，交期 30 天内':
+    'e.g. 2,000 insulated bottles, custom logo packaging, delivery within 30 days'
+};
+
+state.lang = (function () {
+  try { return localStorage.getItem('xh_lang') === 'en' ? 'en' : 'zh'; } catch (e) { return 'zh'; }
+})();
+
+function syncLangBtn() {
+  const en = state.lang === 'en';
+  document.documentElement.setAttribute('lang', en ? 'en' : 'zh-CN');
+  const box = document.getElementById('langSwitch');
+  if (box) {
+    box.querySelectorAll('button[data-lang]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.lang === state.lang);
+    });
+  }
+  document.title = en ? TITLE_EN : TITLE_ZH;
+}
+
+function applyLang() {
+  const en = state.lang === 'en';
+  syncLangBtn();
+  const root = document.getElementById('siteShell');
+  if (!root) return;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.__zh === undefined) {
+      const key = node.nodeValue.trim();
+      const tr = ZH2EN[key];
+      if (tr === undefined) continue;
+      node.__zh = node.nodeValue;
+      node.__en = node.nodeValue.replace(key, tr);
+    }
+    const next = en ? node.__en : node.__zh;
+    if (node.nodeValue !== next) node.nodeValue = next;
+  }
+
+  root.querySelectorAll('[placeholder]').forEach(function (el) {
+    if (el.__zhp === undefined) {
+      const cur = el.getAttribute('placeholder');
+      if (!cur || PH_EN[cur] === undefined) return;
+      el.__zhp = cur;
+      el.__enp = PH_EN[cur];
+    }
+    el.setAttribute('placeholder', en ? el.__enp : el.__zhp);
+  });
+
+  root.querySelectorAll('img[alt]').forEach(function (el) {
+    if (el.__zha === undefined) {
+      const cur = el.getAttribute('alt');
+      if (!cur || ZH2EN[cur] === undefined) return;
+      el.__zha = cur;
+      el.__ena = ZH2EN[cur];
+    }
+    el.setAttribute('alt', en ? el.__ena : el.__zha);
+  });
+}
+
+function setLang(lang) {
+  state.lang = (lang === 'en') ? 'en' : 'zh';
+  try { localStorage.setItem('xh_lang', state.lang); } catch (e) {}
+  renderSite();
+  applyLang();
+}
+
+(function bindLangSwitch() {
+  const box = document.getElementById('langSwitch');
+  if (!box) return;
+  box.addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-lang]');
+    if (!btn) return;
+    if (btn.dataset.lang === state.lang) return;
+    setLang(btn.dataset.lang);
+  });
+})();
+
 function renderSite() {
   const s = state.settings;
 
@@ -1935,6 +2233,7 @@ function renderSite() {
     state.categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
 
   animateCounts();
+  applyLang();
 }
 
 function renderProducts() {
@@ -1969,6 +2268,7 @@ function renderProducts() {
 
   if (!list.length) {
     $('#prodGrid').innerHTML = `<div class="empty"><b>该品类暂无上架产品</b>可在后台「产品管理」中上传新品</div>`;
+    applyLang();
     return;
   }
 
@@ -1993,6 +2293,7 @@ function renderProducts() {
       </div>
     </article>`;
   }).join('');
+  applyLang();
 }
 
 function animateCounts() {
