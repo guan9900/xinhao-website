@@ -581,7 +581,6 @@ tbody tr:hover{background:#FBFAF7;}
       </nav>
       <div class="nav-cta">
         <a class="btn btn-line" href="#contact">获取报价</a>
-        <a class="btn btn-gold" href="#/admin">后台管理</a>
       </div>
     </div>
   </header>
@@ -782,7 +781,7 @@ tbody tr:hover{background:#FBFAF7;}
           <textarea name="msg" placeholder="例如：需要 2000 件保温杯，要求定制 Logo 包装，交期 30 天内"></textarea>
         </div>
         <button class="btn btn-gold" type="submit">提交需求</button>
-        <div class="form-note">提交后信息仅保存在本机浏览器（本地版演示）</div>
+        <div class="form-note">提交后我们会尽快联系您 · 工作日 2 小时内响应</div>
       </form>
     </div>
   </section>
@@ -805,7 +804,7 @@ tbody tr:hover{background:#FBFAF7;}
         </div>
         <div class="foot-col"><h4>供应品类</h4><div id="footCats"></div></div>
         <div class="foot-col"><h4>快速导航</h4><a href="#about">关于我们</a><a href="#products">产品中心</a><a href="#advantages">服务优势</a><a href="#flow">合作流程</a></div>
-        <div class="foot-col"><h4>联系方式</h4><div id="footPhone">400-000-0000</div><div id="footEmail">sales@xinhao-trade.com</div><a href="#/admin">后台管理入口</a></div>
+        <div class="foot-col"><h4>联系方式</h4><div id="footPhone">400-000-0000</div><div id="footEmail">sales@xinhao-trade.com</div></div>
       </div>
       <div class="foot-bot">
         <div>© <span id="footYear">2026</span> 新豪国际贸易（XINHAO INTERNATIONAL TRADING）· 保留所有权利</div>
@@ -833,7 +832,7 @@ tbody tr:hover{background:#FBFAF7;}
       </div>
       <h2>内容管理后台</h2>
       <p class="tip">请输入管理密码进入后台</p>
-      <div class="field"><label>管理密码</label><input type="password" id="pwdInput" placeholder="默认密码：xinhao2026" autocomplete="off"></div>
+      <div class="field"><label>管理密码</label><input type="password" id="pwdInput" placeholder="请输入管理密码" autocomplete="off"></div>
       <button class="btn btn-gold" id="loginBtn">进入后台</button>
       <div class="back"><a href="#top" id="backSite">← 返回网站首页</a></div>
     </div>
@@ -856,6 +855,7 @@ tbody tr:hover{background:#FBFAF7;}
           <button data-tab="dash" class="on">概览</button>
           <button data-tab="products">产品管理</button>
           <button data-tab="cats">类目管理</button>
+          <button data-tab="leads">询价管理</button>
           <button data-tab="settings">站点设置</button>
         </div>
         <div class="ad-right">
@@ -917,6 +917,22 @@ tbody tr:hover{background:#FBFAF7;}
           <div class="tbl-wrap" id="catTable"></div>
         </div>
 
+        <!-- 询价管理 -->
+        <div class="panel" data-panel="leads">
+          <div class="panel-head">
+            <div><h2>询价管理</h2><p class="sub">客户在网站提交的采购需求汇总在这里，同时可按设置推送到接收邮箱</p></div>
+            <div class="panel-actions">
+              <button class="btn btn-line" onclick="exportLeadsCsv()">导出 CSV</button>
+              <button class="btn btn-gold" id="refreshLeadsBtn">刷新列表</button>
+            </div>
+          </div>
+          <div class="ad-card">
+            <div class="hd"><h3>询价接收通道</h3><a class="mini-btn" href="#" onclick="switchTab('settings');return false;">去设置 →</a></div>
+            <div class="bd" id="leadCloudState" style="font-size:13px;line-height:1.9;color:var(--muted)"></div>
+          </div>
+          <div class="tbl-wrap" id="leadTable" style="margin-top:20px"></div>
+        </div>
+
         <!-- 站点设置 -->
         <div class="panel" data-panel="settings">
           <div class="panel-head">
@@ -960,10 +976,24 @@ tbody tr:hover{background:#FBFAF7;}
             </div>
           </div>
           <div class="ad-card" style="margin-top:20px">
+            <div class="hd"><h3>询价接收</h3></div>
+            <div class="bd">
+              <div class="grid-2">
+                <div class="f"><label>接收询价的邮箱</label><input id="setLeadEmail" placeholder="例如 sales@yourcompany.com"></div>
+                <div class="f"><label>自定义 Webhook（可选）</label><input id="setLeadWebhook" placeholder="https://… 每收到一条询价 POST 一次 JSON"></div>
+              </div>
+              <div class="hint" style="margin-top:12px;line-height:1.95">
+                填邮箱：客户每提交一次需求，除进入「询价管理」列表外，还会通过 FormSubmit 免费邮件通道推送一封到该邮箱。首次使用需在该邮箱点一次激活链接，之后自动转发。
+                <br>填 Webhook：同时把询价 JSON 推送到该地址，可对接企业微信 / 飞书群机器人或自建接口。
+                <br>两者都留空时，询价仅保存在当前浏览器，换设备看不到。
+              </div>
+            </div>
+          </div>
+          <div class="ad-card" style="margin-top:20px">
             <div class="hd"><h3>安全</h3></div>
             <div class="bd">
               <div class="grid-2">
-                <div class="f"><label>后台管理密码</label><input id="setPwd" type="password" placeholder="留空则不修改"></div>
+                <div class="f"><label>后台登录密码</label><input id="setPwd" type="password" placeholder="留空则不修改"></div>
                 <div class="f"><label>数据维护</label>
                   <div style="display:flex;gap:10px;flex-wrap:wrap">
                     <button class="mini-btn" onclick="exportData()" style="height:38px;padding:0 16px">导出备份</button>
@@ -1698,6 +1728,7 @@ const DEFAULT_SETTINGS = {
   phone: '400-000-0000',
   email: 'sales@xinhao-trade.com',
   address: '广东省中山市 · 新豪国际大厦',
+  leadEmail: '', leadWebhook: '',
   adminPwd: 'xinhao2026',
   stats: [
     { v: 12, u: '+', k: '核心品类板块' },
@@ -1802,8 +1833,14 @@ async function init() {
 }
 
 /* ---------------- 路由 ---------------- */
+/* 后台独立入口：不在前台任何位置暴露，仅通过此地址访问 */
+const ADMIN_ROUTE = '#/xh7391-panel';
+function isAdminRoute() {
+  const h = (location.hash || '').toLowerCase();
+  return h.indexOf(ADMIN_ROUTE) === 0;
+}
 function route() {
-  const isAdmin = location.hash.indexOf('#/admin') === 0;
+  const isAdmin = isAdminRoute();
   $('#siteShell').classList.toggle('off', isAdmin);
   $('#adminShell').classList.toggle('on', isAdmin);
 
@@ -1988,6 +2025,7 @@ function renderAdminAll() {
   renderProductTable();
   renderCatTable();
   renderRecent();
+  renderLeads();
   fillAdminSelects();
   fillSettingsForm();
 }
@@ -2082,6 +2120,121 @@ function fillAdminSelects() {
   if (fc) fc.innerHTML = '<option value="all">全部类目</option>' + opts;
   const pc = $('#pCat');
   if (pc) pc.innerHTML = opts;
+}
+
+/* ---------------- 后台：询价管理 ---------------- */
+function fmtTime(ts) {
+  if (!ts) return '-';
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function leadStatusText(n) {
+  return n === 2 ? '已成交' : (n === 1 ? '已联系' : '待跟进');
+}
+function renderLeads() {
+  const box = $('#leadTable');
+  if (!box) return;
+  const s = state.settings || {};
+  const st = $('#leadCloudState');
+  if (st) {
+    const mail = s.leadEmail
+      ? `<b style="color:#1F7A4C">邮件通知已开启</b> → ${esc(s.leadEmail)}`
+      : `<b style="color:#B4573F">未设置接收邮箱</b>：新询价只存在当前浏览器，换设备或清缓存就看不到了`;
+    const hook = s.leadWebhook ? `；<b style="color:#1F7A4C">Webhook 已开启</b> → ${esc(s.leadWebhook)}` : '';
+    st.innerHTML = mail + hook + `<br>客商提交后，列表实时新增，同时按上面配置推送通知。`;
+  }
+
+  const list = state.leads.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  if (!list.length) {
+    box.innerHTML = `<div class="empty" style="border:none;background:#fff"><b>还没有询价记录</b>客户在前台「提交采购需求」后会出现在这里</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <table style="min-width:1080px">
+      <thead><tr><th style="width:132px">提交时间</th><th style="width:96px">称呼</th><th style="width:126px">联系电话</th><th style="width:140px">公司/渠道</th><th style="width:100px">意向品类</th><th>需求描述</th><th style="width:86px">状态</th><th style="width:164px">操作</th></tr></thead>
+      <tbody>${list.map(l => `<tr>
+        <td style="color:var(--muted);font-size:12px">${fmtTime(l.at)}</td>
+        <td><div class="t-name">${esc(l.name || '-')}</div></td>
+        <td>${esc(l.phone || '-')}</td>
+        <td>${esc(l.company || '-')}</td>
+        <td><span class="pill">${esc(catOf(l.catId || l.cat).name)}</span></td>
+        <td><div style="max-width:380px;white-space:pre-wrap;line-height:1.7">${esc(l.msg || '-')}</div></td>
+        <td><span class="pill ${l.status ? 'ok' : 'off'}">${leadStatusText(l.status || 0)}</span></td>
+        <td>
+          <button class="mini-btn" onclick="cycleLeadStatus('${esc(l.id)}')">改状态</button>
+          <button class="mini-btn danger" onclick="deleteLead('${esc(l.id)}')">删除</button>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+async function cycleLeadStatus(id) {
+  const l = state.leads.find(x => x.id === id);
+  if (!l) return;
+  l.status = ((l.status || 0) + 1) % 3;
+  await storeSet('leads', state.leads);
+  renderLeads();
+  toast('已标记为「' + leadStatusText(l.status) + '」');
+}
+async function deleteLead(id) {
+  if (!confirm('确定删除这条询价记录？')) return;
+  state.leads = state.leads.filter(x => x.id !== id);
+  await storeSet('leads', state.leads);
+  renderLeads(); renderKpi();
+  toast('已删除');
+}
+function exportLeadsCsv() {
+  if (!state.leads.length) { toast('暂无询价可导出', true); return; }
+  const head = ['提交时间', '称呼', '联系电话', '公司/渠道', '意向品类', '需求描述', '状态'];
+  const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = state.leads.slice().sort((a, b) => (b.at || 0) - (a.at || 0))
+    .map(l => [fmtTime(l.at), l.name, l.phone, l.company, catOf(l.catId || l.cat).name, l.msg, leadStatusText(l.status || 0)]
+      .map(cell).join(','));
+  const blob = new Blob(['\ufeff' + head.map(cell).join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `新豪国际贸易-询价记录-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.csv`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+async function refreshLeads() {
+  const l = await storeGet('leads');
+  if (Array.isArray(l)) state.leads = l;
+  renderLeads(); renderKpi();
+  toast('已刷新');
+}
+
+/* 把询价推送到接收通道：邮箱（FormSubmit 免费通道）+ 自定义 Webhook */
+async function pushLeadToCloud(lead) {
+  const s = state.settings || {};
+  const tasks = [];
+  if (s.leadEmail) {
+    tasks.push(fetch('https://formsubmit.co/ajax/' + encodeURIComponent(s.leadEmail), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '新豪国际官网 · 新询价（' + (lead.name || '客户') + '）',
+        _template: 'table',
+        _captcha: 'false',
+        '称呼': lead.name,
+        '联系电话': lead.phone,
+        '公司/渠道': lead.company || '未填',
+        '意向品类': catOf(lead.catId || lead.cat).name,
+        '需求描述': lead.msg || '未填',
+        '提交时间': fmtTime(lead.at)
+      })
+    }).then(r => r.ok).catch(() => false));
+  }
+  if (s.leadWebhook) {
+    tasks.push(fetch(s.leadWebhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lead)
+    }).then(r => r.ok).catch(() => false));
+  }
+  if (!tasks.length) return { configured: false, sent: false };
+  const res = await Promise.all(tasks);
+  return { configured: true, sent: res.some(Boolean) };
 }
 
 /* ---------------- 后台：Tab ---------------- */
@@ -2330,6 +2483,8 @@ function fillSettingsForm() {
   $('#setPhone').value = s.phone || '';
   $('#setEmail').value = s.email || '';
   $('#setAddr').value = s.address || '';
+  $('#setLeadEmail').value = s.leadEmail || '';
+  $('#setLeadWebhook').value = s.leadWebhook || '';
   $('#setPwd').value = '';
   (s.stats || DEFAULT_SETTINGS.stats).forEach((it, i) => {
     const el = $('#stat' + i);
@@ -2351,6 +2506,8 @@ async function saveSettings() {
   s.phone = ($('#setPhone').value || '').trim();
   s.email = ($('#setEmail').value || '').trim();
   s.address = ($('#setAddr').value || '').trim();
+  s.leadEmail = ($('#setLeadEmail').value || '').trim();
+  s.leadWebhook = ($('#setLeadWebhook').value || '').trim();
 
   const pwd = ($('#setPwd').value || '').trim();
   if (pwd) s.adminPwd = pwd;
@@ -2456,6 +2613,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 设置
   $('#saveSettingsBtn').addEventListener('click', saveSettings);
+  const _rf = $('#refreshLeadsBtn');
+  if (_rf) _rf.addEventListener('click', refreshLeads);
   $('#exportBtn').addEventListener('click', exportData);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', e => {
@@ -2476,15 +2635,19 @@ document.addEventListener('DOMContentLoaded', () => {
       phone: (fd.get('phone') || '').toString().trim(),
       company: (fd.get('company') || '').toString().trim(),
       cat: (fd.get('cat') || '').toString(),
+      catId: (fd.get('cat') || '').toString(),
       msg: (fd.get('msg') || '').toString().trim(),
+      status: 0,
       at: Date.now()
     };
     if (!lead.name || !lead.phone) { toast('请填写称呼和联系电话', true); return; }
     state.leads.unshift(lead);
     await storeSet('leads', state.leads);
-    renderKpi();
+    renderKpi(); renderLeads();
     e.target.reset();
-    toast('需求已提交，我们会尽快联系您');
+    const r = await pushLeadToCloud(lead);
+    if (r.configured && !r.sent) toast('需求已记录；通知推送未成功，请到后台邮件确认', true);
+    else toast('需求已提交，我们会尽快联系您');
   });
 
   // 快捷键关闭弹窗
@@ -2505,6 +2668,9 @@ window.moveCat = moveCat;
 window.deleteCat = deleteCat;
 window.removeDraftImage = removeDraftImage;
 window.switchTab = switchTab;
+window.cycleLeadStatus = cycleLeadStatus;
+window.deleteLead = deleteLead;
+window.exportLeadsCsv = exportLeadsCsv;
 window.exportData = exportData;
 window.resetData = resetData;
 </script>
